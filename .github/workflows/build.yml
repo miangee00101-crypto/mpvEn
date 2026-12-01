@@ -3,7 +3,8 @@ name: Build Android APK
 on:
   push:
     branches:
-      - main
+      - v1.2.9-base
+      - feature/netflix-home-posters
   workflow_dispatch:
 
 jobs:
@@ -18,14 +19,16 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -35,6 +38,12 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvEnhanced-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
